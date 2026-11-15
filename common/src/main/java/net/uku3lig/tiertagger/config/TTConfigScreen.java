@@ -1,8 +1,5 @@
 package net.uku3lig.tiertagger.config;
 
-import net.minecraft.client.gui.components.AbstractWidget;
-import net.minecraft.client.gui.components.tabs.GridLayoutTab;
-import net.minecraft.client.gui.layouts.GridLayout;
 import net.uku3lig.tiertagger.TierCache;
 import net.uku3lig.tiertagger.TierTagger;
 import net.uku3lig.tiertagger.model.TierList;
@@ -14,11 +11,9 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.uku3lig.ukulib.config.option.*;
 import net.uku3lig.ukulib.config.option.widget.ButtonTab;
-import net.uku3lig.ukulib.config.option.widget.TextInputWidget;
 import net.uku3lig.ukulib.config.screen.TabbedConfigScreen;
 import net.uku3lig.ukulib.utils.Ukutils;
 
-import java.net.URI;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -36,9 +31,12 @@ public class TTConfigScreen extends TabbedConfigScreen<TierTaggerConfig> {
         if (!config.getApiUrl().equalsIgnoreCase(this.onOpenApiUrl)) {
             this.manager.saveConfig();
             TierCache.init();
+            /*
             Component tlName = TierList.findByUrl(config.getApiUrl()).map(TierList::getName).map(Component::literal)
                     .orElse(Component.translatable("tiertagger.config.custom"));
-            Ukutils.sendToast(Component.translatable("tiertagger.config.changed", tlName), Component.translatable("tiertagger.config.reloading"));
+
+             */
+            Ukutils.sendToast(Component.translatable("tiertagger.config.changed", "blab"), Component.translatable("tiertagger.config.reloading"));
         }
 
         super.onClose();
@@ -70,48 +68,23 @@ public class TTConfigScreen extends TabbedConfigScreen<TierTaggerConfig> {
         }
     }
 
-    public class TierlistTab extends GridLayoutTab {
+    public class TierlistTab extends ButtonTab<TierTaggerConfig> {
         public TierlistTab() {
-            super(Component.translatable("tiertagger.config.tierlists"));
-            TierTaggerConfig config = TTConfigScreen.this.manager.getConfig();
-            Optional<TierList> current = TierList.findByUrl(config.getApiUrl());
+            super("tiertagger.config.tierlists", TTConfigScreen.this.manager);
+        }
 
-            GridLayout.RowHelper helper = this.layout.rowSpacing(4).createRowHelper(1);
-
-            List<AbstractWidget> buttons = Arrays.stream(TierList.values())
+        @Override
+        protected WidgetCreator[] getWidgets(TierTaggerConfig config) {
+            Optional<TierList> current = Optional.empty();
+            return TierList.getAll().stream()
                     .map(t -> {
                         boolean isCurrent = current.isPresent() && current.get() == t;
-                        return new SimpleButton(t.styledName(isCurrent), _ -> {
-                            config.setApiUrl(t.getUrl());
+                        return new SimpleButton(Component.literal(t.displayName()), _ -> {
+                            // config.setApiUrl(t.getUrl());
                             TTConfigScreen.this.onClose();
                         }, !isCurrent);
                     })
-                    .map(w -> w.createWidget(0, 0, 210, 20))
-                    .map(helper::addChild)
-                    .toList();
-
-            TextInputWidget customInput = new TextInputWidget(0, 0, 210, 20, config.getApiUrl(), config::setApiUrl,
-                    Component.translatable("tiertagger.config.apiUrl").getString(),
-                    this::isValidURI, 1000);
-            customInput.visible = current.isEmpty();
-
-            AbstractWidget customButton = new SimpleButton(Component.translatable("tiertagger.config.custom"), self -> {
-                buttons.forEach(w -> w.active = true);
-                customInput.visible = true;
-                self.active = false;
-                customInput.setValue("");
-            }, current.isPresent()).createWidget(0, 0, 210, 20);
-
-            helper.addChild(customButton);
-            helper.addChild(customInput);
-        }
-
-        private boolean isValidURI(String uri) {
-            try {
-                return new URI(uri).getScheme().startsWith("http");
-            } catch (Exception e) {
-                return false;
-            }
+                    .toArray(WidgetCreator[]::new);
         }
     }
 

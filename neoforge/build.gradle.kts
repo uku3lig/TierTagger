@@ -23,4 +23,9 @@ neoForge {
 
 dependencies {
     implementation("net.uku3lig:ukulib-neoforge:${BuildConfig.UKULIB_VERSION}")
+
+    implementation("com.github.wagyourtail.luaj:luaj-core:${BuildConfig.LUAJ_REV}")
+    implementation("com.github.wagyourtail.luaj:luaj-jse:${BuildConfig.LUAJ_REV}")
+    jarJar("com.github.wagyourtail.luaj:luaj-core:${BuildConfig.LUAJ_REV}")
+    jarJar("com.github.wagyourtail.luaj:luaj-jse:${BuildConfig.LUAJ_REV}")
 }

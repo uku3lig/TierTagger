@@ -7,7 +7,6 @@ import net.uku3lig.tiertagger.model.PlayerInfo;
 import java.util.*;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.ExecutionException;
 
 public class TierCache {
     private static final List<GameMode> GAMEMODES = new ArrayList<>();
@@ -45,10 +44,19 @@ public class TierCache {
     }
 
     public static CompletableFuture<PlayerInfo> searchPlayer(String query) {
+        /*
         return PlayerInfo.search(TierTagger.getClient(), query).thenApply(p -> {
             UUID uuid = parseUUID(p.uuid());
             TIERS.put(uuid, Optional.of(p.rankings()));
             return p;
+        });
+
+         */
+
+        return CompletableFuture.supplyAsync(() -> {
+            PlayerInfo player = LuaApi.searchPlayer(query);
+            TIERS.put(parseUUID(player.uuid()), Optional.of(player.rankings()));
+            return player;
         });
     }
 

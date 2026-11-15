@@ -1,35 +1,31 @@
 package net.uku3lig.tiertagger.model;
 
-import lombok.AllArgsConstructor;
-import lombok.Getter;
-import net.minecraft.network.chat.Component;
+import net.minecraft.client.Minecraft;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.packs.resources.Resource;
 
-import java.util.Arrays;
-import java.util.Optional;
+import java.util.List;
+import java.util.Map;
 
-@Getter
-@AllArgsConstructor
-public enum TierList {
-    MCTIERS("MCTiers", "https://mctiers.net/api", '\uE901'),
-    SUBTIERS("SubTiers", "https://subtiers.net/api", '\uE902'),
-    ;
+public record TierList(String id) {
+    public char icon() {
+        return switch (this.id) {
+            case "mctiers" -> '\uE901';
+            case "subtiers" -> '\uE902';
+            default -> ' ';
+        };
+    }
 
-    private final String name;
-    private final String url;
-    private final char icon;
-
-    public Component styledName(boolean current) {
-        if (current) {
-            return Component.translatable("tiertagger.config.selectedTL", icon, name);
+    public String displayName() {
+        if (this.icon() == ' ') {
+            return this.id;
         } else {
-            return Component.literal(icon + " " + name);
+            return this.icon() + " " + this.id;
         }
     }
 
-    public static Optional<TierList> findByUrl(String url) {
-        if (url.endsWith("/")) url = url.substring(0, url.length() - 1);
-
-        final String finalUrl = url; // i :heart: java
-        return Arrays.stream(values()).filter(list -> list.url.equals(finalUrl)).findFirst();
+    public static List<TierList> getAll() {
+        Map<Identifier, Resource> resources = Minecraft.getInstance().getResourceManager().listResources("scripts", i -> i.getNamespace().equals("tiertagger"));
+        return resources.keySet().stream().map(i -> i.getPath().split("/")[1].replace(".lua", "")).map(TierList::new).toList();
     }
 }

@@ -31,8 +31,9 @@ public class TTLib extends TwoArgFunction {
 
     static class Fetch extends OneArgFunction {
         @Override
-        public LuaValue call(LuaValue arg) {
-            HttpRequest request = HttpRequest.newBuilder().GET().uri(URI.create(arg.checkjstring())).build();
+        public LuaValue call(LuaValue path) {
+            String url = LuaApi.getBaseUrl() + path.checkjstring();
+            HttpRequest request = HttpRequest.newBuilder().GET().uri(URI.create(url)).build();
             try {
                 HttpResponse<String> res = TierTagger.getClient().send(request, HttpResponse.BodyHandlers.ofString());
                 return LuaValue.valueOf(res.body());
