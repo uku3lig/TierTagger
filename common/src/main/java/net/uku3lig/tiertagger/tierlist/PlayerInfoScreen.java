@@ -60,8 +60,8 @@ public class PlayerInfoScreen extends CloseableScreen {
     }
 
     @Override
-    public void extractRenderState(@NotNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
-        super.extractRenderState(graphics, mouseX, mouseY, delta);
+    public void extractRenderState(@NotNull GuiGraphicsExtractor graphics) {
+        super.extractRenderState(graphics);
 
         graphics.centeredText(this.font, this.info.name() + "'s profile", this.width / 2, 20, 0xFFFFFFFF);
 

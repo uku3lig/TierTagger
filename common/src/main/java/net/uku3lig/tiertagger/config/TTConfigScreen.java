@@ -2,6 +2,7 @@ package net.uku3lig.tiertagger.config;
 
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.tabs.GridLayoutTab;
+import net.minecraft.client.gui.components.tabs.MenuTabBar;
 import net.minecraft.client.gui.layouts.GridLayout;
 import net.uku3lig.tiertagger.TierCache;
 import net.uku3lig.tiertagger.TierTagger;
@@ -9,7 +10,6 @@ import net.uku3lig.tiertagger.model.TierList;
 import net.uku3lig.tiertagger.tierlist.PlayerSearchScreen;
 import net.minecraft.client.OptionInstance;
 import net.minecraft.client.gui.components.Tooltip;
-import net.minecraft.client.gui.components.tabs.Tab;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.uku3lig.ukulib.config.option.*;
@@ -45,13 +45,15 @@ public class TTConfigScreen extends TabbedConfigScreen<TierTaggerConfig> {
     }
 
     @Override
-    protected Tab[] getTabs(TierTaggerConfig config) {
-        return new Tab[]{new MainSettingsTab(), new ColorsTab(), new TierlistTab()};
+    protected void addTabs(MenuTabBar.Builder builder, TierTaggerConfig config) {
+        builder.addTab(Component.translatable("tiertagger.config"), new MainSettingsTab());
+        builder.addTab(Component.translatable("tiertagger.colors"), new ColorsTab());
+        builder.addTab(Component.translatable("tiertagger.config.tierlists"), new TierlistTab());
     }
 
     public class MainSettingsTab extends ButtonTab<TierTaggerConfig> {
         public MainSettingsTab() {
-            super("tiertagger.config", TTConfigScreen.this.manager);
+            super(TTConfigScreen.this.manager);
         }
 
         @Override
@@ -72,7 +74,6 @@ public class TTConfigScreen extends TabbedConfigScreen<TierTaggerConfig> {
 
     public class TierlistTab extends GridLayoutTab {
         public TierlistTab() {
-            super(Component.translatable("tiertagger.config.tierlists"));
             TierTaggerConfig config = TTConfigScreen.this.manager.getConfig();
             Optional<TierList> current = TierList.findByUrl(config.getApiUrl());
 
@@ -93,11 +94,11 @@ public class TTConfigScreen extends TabbedConfigScreen<TierTaggerConfig> {
             TextInputWidget customInput = new TextInputWidget(0, 0, 210, 20, config.getApiUrl(), config::setApiUrl,
                     Component.translatable("tiertagger.config.apiUrl").getString(),
                     this::isValidURI, 1000);
-            customInput.visible = current.isEmpty();
+            customInput.setVisible(current.isEmpty());
 
             AbstractWidget customButton = new SimpleButton(Component.translatable("tiertagger.config.custom"), self -> {
                 buttons.forEach(w -> w.active = true);
-                customInput.visible = true;
+                customInput.setVisible(true);
                 self.active = false;
                 customInput.setValue("");
             }, current.isPresent()).createWidget(0, 0, 210, 20);
@@ -117,7 +118,7 @@ public class TTConfigScreen extends TabbedConfigScreen<TierTaggerConfig> {
 
     public class ColorsTab extends ButtonTab<TierTaggerConfig> {
         protected ColorsTab() {
-            super("tiertagger.colors", TTConfigScreen.this.manager);
+            super(TTConfigScreen.this.manager);
         }
 
         @Override

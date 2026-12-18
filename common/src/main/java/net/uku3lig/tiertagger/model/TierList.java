@@ -20,7 +20,7 @@ public enum TierList {
 
     public Component styledName(boolean current) {
         if (current) {
-            return Component.translatable("tiertagger.config.selectedTL", icon, name);
+            return Component.translatable("tiertagger.config.selectedTL", String.valueOf(icon), name);
         } else {
             return Component.literal(icon + " " + name);
         }

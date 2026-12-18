@@ -100,9 +100,9 @@ public class PlayerSearchScreen extends CloseableScreen {
     }
 
     @Override
-    public void extractRenderState(@NotNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
-        super.extractRenderState(graphics, mouseX, mouseY, delta);
+    public void extractRenderState(@NotNull GuiGraphicsExtractor graphics) {
+        super.extractRenderState(graphics);
         graphics.centeredText(this.font, this.title, this.width / 2, 20, 16777215);
-        this.textField.extractRenderState(graphics, mouseX, mouseY, delta);
+        this.textField.extractRenderState(graphics);
     }
 }
