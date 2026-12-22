@@ -5,7 +5,7 @@ object BuildConfig {
     const val FABRIC_API_VERSION: String = "0.169.5+26.4.1"
     const val UKULIB_VERSION: String = "2.3.0+26.4"
 
-    const val MOD_VERSION: String = "2.7.1"
+    const val MOD_VERSION: String = "2.8.0"
 
     const val MODRINTH_PROJECT_ID: String = "dpkYdLu5"
 
